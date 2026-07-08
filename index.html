@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Employee Management System — secure CRUD dashboard" />
+  <title>EMS — Employee Management System</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     VIEW 1 — AUTHENTICATION  (sign-in / sign-up toggle)
+     ════════════════════════════════════════════════════════════ -->
+<section id="view-auth" class="view">
+
+  <!-- Sign-In Panel -->
+  <div id="panel-signin" class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark">E</div>
+      <div class="logo-text">EMS<span>Employee Management</span></div>
+    </div>
+
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to access your dashboard</p>
+
+    <div id="signin-alert" class="alert alert-error hidden" role="alert">
+      <span class="alert-icon">⚠</span>
+      <span id="signin-alert-msg">Invalid credentials.</span>
+    </div>
+
+    <form id="form-signin" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="signin-identifier">Username or Email</label>
+        <input
+          id="signin-identifier"
+          name="identifier"
+          type="text"
+          class="form-control"
+          placeholder="Enter username or email"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="signin-password">Password</label>
+        <div class="password-wrap">
+          <input
+            id="signin-password"
+            name="password"
+            type="password"
+            class="form-control"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="toggle-pwd" aria-label="Toggle password visibility" data-target="signin-password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-signin" class="btn btn-primary btn-full mt-3">
+        Sign In
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      Don't have an account? <a href="#" id="link-to-signup">Create one</a>
+    </p>
+  </div><!-- /panel-signin -->
+
+  <!-- Sign-Up Panel (hidden initially) -->
+  <div id="panel-signup" class="auth-card auth-card--wide hidden">
+    <div class="auth-logo">
+      <div class="logo-mark">E</div>
+      <div class="logo-text">EMS<span>Employee Management</span></div>
+    </div>
+
+    <h1 class="auth-title">Create account</h1>
+    <p class="auth-subtitle">Register to manage your workforce</p>
+
+    <div id="signup-alert" class="alert alert-error hidden" role="alert">
+      <span class="alert-icon">⚠</span>
+      <span id="signup-alert-msg">Registration failed.</span>
+    </div>
+    <div id="signup-success" class="alert alert-success hidden" role="alert">
+      <span class="alert-icon">✓</span>
+      <span>Account created! Redirecting to sign in…</span>
+    </div>
+
+    <form id="form-signup" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="signup-username">Username</label>
+          <input
+            id="signup-username"
+            name="username"
+            type="text"
+            class="form-control"
+            placeholder="e.g. john_doe"
+            autocomplete="username"
+            required
+            minlength="3" maxlength="50"
+          />
+          <span class="form-hint">3–50 chars: letters, numbers, _</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-role">Role</label>
+          <select id="signup-role" name="role" class="form-control">
+            <option value="USER">USER — Standard access</option>
+            <option value="ADMIN">ADMIN — Full access</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="signup-email">Email</label>
+        <input
+          id="signup-email"
+          name="email"
+          type="email"
+          class="form-control"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="signup-password">Password</label>
+        <div class="password-wrap">
+          <input
+            id="signup-password"
+            name="password"
+            type="password"
+            class="form-control"
+            placeholder="Min. 8 characters"
+            autocomplete="new-password"
+            required minlength="8"
+          />
+          <button type="button" class="toggle-pwd" aria-label="Toggle password visibility" data-target="signup-password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-strength" id="pw-bars">
+          <div class="pw-bar" id="pb1"></div>
+          <div class="pw-bar" id="pb2"></div>
+          <div class="pw-bar" id="pb3"></div>
+          <div class="pw-bar" id="pb4"></div>
+        </div>
+        <span class="form-hint" id="pw-label">Enter a password</span>
+      </div>
+
+      <button type="submit" id="btn-signup" class="btn btn-primary btn-full mt-3">
+        Create Account
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account? <a href="#" id="link-to-signin">Sign In</a>
+    </p>
+  </div><!-- /panel-signup -->
+
+</section><!-- /view-auth -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     VIEW 2 — WELCOME  (transition bridge after login)
+     ════════════════════════════════════════════════════════════ -->
+<section id="view-welcome" class="view">
+  <div class="welcome-card">
+    <div class="welcome-icon">✓</div>
+    <h2>Welcome, <span class="welcome-username" id="welcome-username">User</span>!</h2>
+    <p>
+      <span class="role-badge" id="welcome-role-badge" data-role="USER">USER</span>
+    </p>
+    <p>Signed in successfully. Loading your dashboard…</p>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <p class="text-muted">
+      <a href="#" id="welcome-skip">Click here if not redirected</a>
+    </p>
+  </div>
+</section><!-- /view-welcome -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     VIEW 3 — DASHBOARD
+     ════════════════════════════════════════════════════════════ -->
+<section id="view-dashboard" class="view">
+
+  <!-- Topbar -->
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <div class="logo-mark">E</div>
+      <div>
+        <div class="brand-name">EMS</div>
+        <div class="brand-sub">Employee Management</div>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <div class="topbar-info">
+        <div class="topbar-name" id="dash-username">—</div>
+        <div class="topbar-role">
+          <span class="role-badge" id="dash-role-badge" data-role="USER">USER</span>
+        </div>
+      </div>
+      <div class="topbar-avatar" id="dash-avatar">U</div>
+      <button id="btn-logout" class="btn btn-ghost btn-sm">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- Stats row -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div>
+          <div class="stat-num" id="stat-total">—</div>
+          <div class="stat-lbl">Total Employees</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon cyan">🏢</div>
+        <div>
+          <div class="stat-num" id="stat-depts">—</div>
+          <div class="stat-lbl">Departments</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">💰</div>
+        <div>
+          <div class="stat-num" id="stat-avg-salary">—</div>
+          <div class="stat-lbl">Avg. Salary</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">📅</div>
+        <div>
+          <div class="stat-num" id="stat-new">—</div>
+          <div class="stat-lbl">Hired This Year</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls row -->
+    <div class="controls-row">
+      <div class="controls-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search employees…"
+            autocomplete="off"
+          />
+        </div>
+        <select id="dept-filter" class="filter-select">
+          <option value="">All Departments</option>
+        </select>
+      </div>
+      <div class="controls-right">
+        <button id="btn-add-employee" class="btn btn-primary">
+          + Add Employee
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast mount (inside main for stacking context) -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Employee table -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">Employees</span>
+        <span class="table-count" id="table-count">Loading…</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Employee list">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Salary</th>
+              <th>Hire Date</th>
+              <th>Added</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employee-tbody">
+            <tr class="empty-row">
+              <td colspan="7">
+                <div class="empty-icon">⏳</div>
+                <div class="empty-text">Loading employees…</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main><!-- /main-content -->
+
+  <!-- ── Add / Edit Employee Modal ─────────────────────────── -->
+  <div class="modal-overlay hidden" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Add Employee</h2>
+        <button class="modal-close" id="btn-modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-employee" novalidate>
+        <div class="modal-body">
+
+          <div id="modal-alert" class="alert alert-error hidden" role="alert">
+            <span class="alert-icon">⚠</span>
+            <span id="modal-alert-msg">An error occurred.</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="emp-first-name">First Name *</label>
+              <input id="emp-first-name" name="firstName" type="text" class="form-control" placeholder="Alice" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emp-last-name">Last Name *</label>
+              <input id="emp-last-name" name="lastName" type="text" class="form-control" placeholder="Johnson" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="emp-email">Email *</label>
+            <input id="emp-email" name="email" type="email" class="form-control" placeholder="alice@company.com" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="emp-department">Department</label>
+              <input id="emp-department" name="department" type="text" class="form-control" placeholder="Engineering" list="dept-list" />
+              <datalist id="dept-list"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emp-salary">Salary ($)</label>
+              <input id="emp-salary" name="salary" type="number" class="form-control" placeholder="75000" min="0" step="0.01" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="emp-hire-date">Hire Date</label>
+            <input id="emp-hire-date" name="hireDate" type="date" class="form-control" />
+          </div>
+
+        </div><!-- /modal-body -->
+
+        <div class="modal-footer">
+          <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="btn-modal-save" class="btn btn-primary">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div><!-- /modal-overlay -->
+
+  <!-- ── Delete Confirmation Modal ─────────────────────────── -->
+  <div class="modal-overlay hidden" id="delete-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal modal-sm">
+      <div class="modal-body" style="padding-top:1.75rem;">
+        <div class="delete-confirm-icon">🗑</div>
+        <p class="delete-confirm-title" id="delete-title">Delete Employee?</p>
+        <p class="delete-confirm-msg" id="delete-msg">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-delete-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="btn-delete-confirm" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div><!-- /delete-overlay -->
+
+</section><!-- /view-dashboard -->
+
+<script src="js/app.js"></script>
+</body>
+</html>
